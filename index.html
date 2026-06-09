@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finding Documents with Gemini in Drive — CIM Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#101b29;
+    --near-black:#0e101a;
+    --sky:#0e8cff;
+    --electric:#0e49de;
+    --gold:#ffbd19;
+    --light-yellow:#ffde59;
+    --paper:#ffffff;
+    --ink:#1c2533;
+    --muted:#5b6678;
+    --line:#e4e8ef;
+    --soft:#f4f7fb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Barlow',sans-serif;
+    color:var(--ink);
+    background:#dfe5ee;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 14px;
+  }
+  .sheet{
+    max-width:780px;
+    margin:0 auto;
+    background:var(--paper);
+    box-shadow:0 10px 40px rgba(16,27,41,.16);
+    border-radius:6px;
+    overflow:hidden;
+  }
+
+  /* Header */
+  .head{
+    background:var(--navy);
+    color:#fff;
+    padding:30px 38px 26px;
+    position:relative;
+  }
+  .wordmark{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    letter-spacing:.14em;
+    font-size:13px;
+    color:var(--sky);
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:14px;
+  }
+  .wordmark::before{
+    content:"";width:26px;height:3px;background:var(--gold);display:inline-block;border-radius:2px;
+  }
+  .head h1{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    font-size:34px;
+    line-height:1.05;
+    letter-spacing:.01em;
+  }
+  .head h1 span{color:var(--gold);}
+  .head .sub{
+    margin-top:8px;color:#aeb9c9;font-size:15px;font-weight:500;
+  }
+
+  /* Body */
+  .body{padding:26px 38px 32px;}
+  .why{
+    background:var(--soft);
+    border-left:4px solid var(--sky);
+    padding:12px 16px;
+    border-radius:0 6px 6px 0;
+    font-size:14.5px;
+    margin-bottom:26px;
+  }
+  .why b{color:var(--navy);}
+
+  h2{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--navy);
+    font-size:19px;
+    margin:26px 0 12px;
+    display:flex;align-items:center;gap:9px;
+  }
+  h2 .tick{width:9px;height:18px;background:var(--gold);border-radius:2px;display:inline-block;}
+
+  /* Steps */
+  .steps{counter-reset:s;display:flex;flex-direction:column;gap:9px;}
+  .step{
+    display:flex;gap:13px;align-items:flex-start;
+    padding:11px 14px;border:1px solid var(--line);border-radius:7px;
+  }
+  .step .num{
+    counter-increment:s;
+    flex:0 0 28px;height:28px;border-radius:50%;
+    background:var(--electric);color:#fff;
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .step .num::before{content:counter(s);}
+  .step .txt{font-size:14px;padding-top:2px;}
+  .step .txt b{color:var(--navy);}
+  .step .txt code{
+    background:var(--soft);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-family:'Barlow',sans-serif;font-weight:600;color:var(--electric);font-size:13px;
+  }
+
+  /* Questions */
+  .q-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;
+  }
+  .q{
+    display:flex;gap:9px;font-size:13.5px;align-items:baseline;
+    padding:3px 0;
+  }
+  .q .b{color:var(--sky);font-weight:700;flex:0 0 auto;}
+
+  /* Rules */
+  .rules{display:flex;flex-direction:column;gap:7px;}
+  .rule{font-size:14px;display:flex;gap:9px;align-items:flex-start;}
+  .rule .dot{flex:0 0 auto;color:var(--gold);font-weight:700;font-size:16px;line-height:1.3;}
+  .rule b{color:var(--navy);}
+
+  /* FAQ */
+  .faq{display:flex;flex-direction:column;gap:13px;}
+  .fa .ques{
+    font-weight:700;color:var(--navy);font-size:14.5px;margin-bottom:2px;
+    display:flex;gap:8px;align-items:baseline;
+  }
+  .fa .ques .mark{color:var(--electric);font-family:'Barlow Condensed',sans-serif;font-weight:700;}
+  .fa .ans{font-size:13.8px;color:var(--ink);}
+  .fa .ans code{
+    background:var(--soft);border:1px solid var(--line);border-radius:4px;
+    padding:1px 6px;font-family:'Barlow',sans-serif;font-weight:600;color:var(--electric);font-size:12.5px;
+  }
+
+  /* Hacks band */
+  .hacks{
+    background:linear-gradient(180deg,#fff8e3,#fff3cf);
+    border:1px solid var(--gold);
+    border-radius:9px;
+    padding:18px 20px;
+    margin-top:26px;
+  }
+  .hacks h2{margin-top:0;color:var(--navy);}
+  .hacks h2 .tick{background:var(--electric);}
+  .hack{font-size:13.8px;display:flex;gap:9px;align-items:flex-start;padding:4px 0;}
+  .hack .star{flex:0 0 auto;color:var(--electric);font-weight:700;}
+  .hack b{color:var(--navy);}
+  .hack code{
+    background:#fff;border:1px solid var(--gold);border-radius:4px;
+    padding:1px 6px;font-family:'Barlow',sans-serif;font-weight:600;color:var(--navy);font-size:12.5px;
+  }
+
+  /* Footer / escalation */
+  .foot{
+    margin-top:26px;background:var(--navy);color:#fff;border-radius:9px;
+    padding:16px 20px;font-size:14px;
+  }
+  .foot b{color:var(--gold);}
+
+  .note{font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.45;}
+
+  /* Visual mocks */
+  .vmock-note{font-size:11.5px;color:var(--muted);margin:-4px 0 12px;font-style:italic;}
+  .visuals{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .viz{border:1px solid var(--line);border-radius:9px;padding:12px 12px 10px;background:var(--soft);}
+  .viz svg{width:100%;height:auto;display:block;}
+  .viz .cap{font-size:12px;color:var(--ink);margin-top:9px;line-height:1.4;}
+  .viz .cap .bg{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:50%;background:var(--gold);color:var(--navy);
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;
+    vertical-align:middle;margin:0 2px;
+  }
+
+  @media (max-width:620px){
+    .visuals{grid-template-columns:1fr;}
+    .q-grid{grid-template-columns:1fr;}
+    .body{padding:22px 20px 26px;}
+    .head{padding:26px 22px 22px;}
+    .head h1{font-size:28px;}
+  }
+
+  @media print{
+    body{background:#fff;padding:0;}
+    .sheet{box-shadow:none;border-radius:0;max-width:100%;}
+    .step,.hacks,.foot{break-inside:avoid;}
+    h2{break-after:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div class="wordmark">Cleaning In Motion</div>
+    <h1>Finding Documents with <span>Gemini</span> in Drive</h1>
+    <div class="sub">A quick guide for department heads — find files before you ask or scroll.</div>
+  </div>
+
+  <div class="body">
+
+    <div class="why">
+      <b>Why use it:</b> Gemini reads plain English, so you can find any file you have access to in seconds — no exact file names, no digging through folders. Ask Gemini first, then ask a person.
+    </div>
+
+    <h2><span class="tick"></span>How to use it — step by step</h2>
+    <div class="steps">
+      <div class="step"><div class="num"></div><div class="txt">Go to <b>drive.google.com</b> and sign in with your work account.</div></div>
+      <div class="step"><div class="num"></div><div class="txt">Top right, click <b>Ask Gemini</b> (the sparkle <code>✦</code> icon). A panel opens on the side.</div></div>
+      <div class="step"><div class="num"></div><div class="txt">Type your question in plain English and press <b>Enter</b>. (Or type your question right into the <b>Drive search bar</b> at the top — fastest way to locate one file.)</div></div>
+      <div class="step"><div class="num"></div><div class="txt">Read the answer, then <b>ask a follow-up</b> in the same panel — "summarize it," "is there a newer version?", "who edited it last?" It remembers the conversation.</div></div>
+      <div class="step"><div class="num"></div><div class="txt">Click the file link to open it. Want a list or summary saved? Ask Gemini to <b>Export to Docs or Sheets</b>.</div></div>
+    </div>
+
+    <h2><span class="tick"></span>What it looks like</h2>
+    <p class="vmock-note">Illustrations — your screen may look a little different as Google updates the design.</p>
+    <div class="visuals">
+
+      <div class="viz">
+        <svg viewBox="0 0 560 160" xmlns="http://www.w3.org/2000/svg" font-family="Barlow, sans-serif">
+          <rect x="20" y="24" width="520" height="120" rx="12" fill="#ffffff" stroke="#e4e8ef" stroke-width="2"/>
+          <path d="M20 36 a12 12 0 0 1 12 -12 h496 a12 12 0 0 1 12 12 v12 h-520 z" fill="#f4f7fb"/>
+          <rect x="20" y="48" width="520" height="2" fill="#e4e8ef"/>
+          <circle cx="40" cy="36" r="4" fill="#d7dde6"/>
+          <circle cx="54" cy="36" r="4" fill="#d7dde6"/>
+          <circle cx="68" cy="36" r="4" fill="#d7dde6"/>
+          <text x="40" y="92" font-size="14" font-weight="700" fill="#101b29">Drive</text>
+          <rect x="120" y="74" width="280" height="34" rx="17" fill="#f4f7fb" stroke="#0e8cff" stroke-width="2"/>
+          <circle cx="140" cy="91" r="6" fill="none" stroke="#5b6678" stroke-width="2"/>
+          <line x1="144" y1="95" x2="150" y2="101" stroke="#5b6678" stroke-width="2"/>
+          <text x="158" y="95" font-size="12" fill="#1c2533">Find the latest NLLB cold calling script</text>
+          <rect x="424" y="74" width="96" height="34" rx="17" fill="#ffffff" stroke="#0e8cff" stroke-width="2"/>
+          <text x="440" y="95" font-size="13" fill="#ffbd19" font-weight="700">&#10022;</text>
+          <text x="456" y="95" font-size="12" fill="#0e49de" font-weight="600">Gemini</text>
+          <circle cx="120" cy="74" r="11" fill="#ffbd19"/>
+          <text x="120" y="78" font-size="12" font-weight="700" fill="#101b29" text-anchor="middle">1</text>
+          <circle cx="424" cy="74" r="11" fill="#ffbd19"/>
+          <text x="424" y="78" font-size="12" font-weight="700" fill="#101b29" text-anchor="middle">2</text>
+        </svg>
+        <div class="cap"><span class="bg">1</span> Search bar — type your question here. &nbsp;<span class="bg">2</span> Ask Gemini sparkle (top right) — click to open the panel.</div>
+      </div>
+
+      <div class="viz">
+        <svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" font-family="Barlow, sans-serif">
+          <rect x="120" y="16" width="320" height="208" rx="12" fill="#ffffff" stroke="#e4e8ef" stroke-width="2"/>
+          <path d="M120 28 a12 12 0 0 1 12 -12 h296 a12 12 0 0 1 12 12 v22 h-320 z" fill="#101b29"/>
+          <text x="138" y="38" font-size="13" fill="#ffbd19" font-weight="700">&#10022;</text>
+          <text x="154" y="38" font-size="12.5" fill="#ffffff" font-weight="600">Ask Gemini</text>
+          <rect x="214" y="62" width="208" height="30" rx="15" fill="#0e8cff"/>
+          <text x="230" y="81" font-size="11" fill="#ffffff">Find the NLLB cold calling script</text>
+          <rect x="138" y="106" width="270" height="7" rx="3.5" fill="#eef2f7"/>
+          <rect x="138" y="120" width="232" height="7" rx="3.5" fill="#eef2f7"/>
+          <rect x="138" y="138" width="222" height="34" rx="8" fill="#f4f7fb" stroke="#0e8cff" stroke-width="1.5"/>
+          <rect x="150" y="148" width="13" height="15" rx="2" fill="#0e49de"/>
+          <text x="172" y="160" font-size="11.5" fill="#0e49de" font-weight="600">NLLB Cold Call Script v3</text>
+          <rect x="138" y="188" width="284" height="30" rx="15" fill="#ffffff" stroke="#e4e8ef" stroke-width="2"/>
+          <text x="154" y="207" font-size="11.5" fill="#5b6678">Ask a follow-up&#8230;</text>
+          <circle cx="406" cy="203" r="11" fill="#0e49de"/>
+          <path d="M401 203 h9 M406 198 l6 5 -6 5" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="138" cy="188" r="11" fill="#ffbd19"/>
+          <text x="138" y="192" font-size="12" font-weight="700" fill="#101b29" text-anchor="middle">3</text>
+        </svg>
+        <div class="cap"><span class="bg">3</span> The panel answers, links the file, and remembers the chat — type follow-ups right here.</div>
+      </div>
+
+    </div>
+
+    <h2><span class="tick"></span>10 questions to try</h2>
+    <div class="q-grid">
+      <div class="q"><span class="b">1</span><span>Find the latest cold calling script for the NLLB pipeline.</span></div>
+      <div class="q"><span class="b">2</span><span>Where is the onboarding checklist for new callers?</span></div>
+      <div class="q"><span class="b">3</span><span>Show me the most recent Franchise sales pipeline SOP.</span></div>
+      <div class="q"><span class="b">4</span><span>Find the Database Health Scorecard.</span></div>
+      <div class="q"><span class="b">5</span><span>Locate the Hot Prospector dialer setup guide.</span></div>
+      <div class="q"><span class="b">6</span><span>Which document explains the appointment booking process?</span></div>
+      <div class="q"><span class="b">7</span><span>Find the monthly client reporting template.</span></div>
+      <div class="q"><span class="b">8</span><span>Show me the GHL / MotionApp lead follow-up workflow docs.</span></div>
+      <div class="q"><span class="b">9</span><span>Where is the caller coaching rubric or feedback form?</span></div>
+      <div class="q"><span class="b">10</span><span>Find my department's latest SOP and summarize it in 3 bullets.</span></div>
+    </div>
+
+    <h2><span class="tick"></span>3 rules for good questions</h2>
+    <div class="rules">
+      <div class="rule"><span class="dot">●</span><span><b>Name the document type</b> — script, SOP, checklist, template, report.</span></div>
+      <div class="rule"><span class="dot">●</span><span><b>Add a keyword</b> — the department, client, tool, or pipeline (NLLB, Franchise, dialer).</span></div>
+      <div class="rule"><span class="dot">●</span><span><b>Add who or when if you remember it</b> — "the report Karen updated last week" narrows it fast.</span></div>
+    </div>
+
+    <h2><span class="tick"></span>FAQ</h2>
+    <div class="faq">
+      <div class="fa">
+        <div class="ques"><span class="mark">Q</span>Do I need to create a Project first?</div>
+        <div class="ans"><b>No.</b> Just click Ask Gemini and type. A Project is optional — it saves a set of documents so you can reuse them and share them with your team (handy for onboarding), but you don't need one to search.</div>
+      </div>
+      <div class="fa">
+        <div class="ques"><span class="mark">Q</span>Do I need to add sources?</div>
+        <div class="ans"><b>No.</b> By default Gemini searches across everything you can access. Only add sources (or type <code>@</code> and a file name) when you want to focus on one specific file or folder.</div>
+      </div>
+      <div class="fa">
+        <div class="ques"><span class="mark">Q</span>Can it search my email too?</div>
+        <div class="ans"><b>Yes.</b> Gmail, Chat, and Calendar are included by default alongside Drive — so "find the email from the client about the proposal" works. You can switch these on or off in the left panel.</div>
+      </div>
+      <div class="fa">
+        <div class="ques"><span class="mark">Q</span>What's the quickest, best way to find one file?</div>
+        <div class="ans">Type your question straight into the <b>Drive search bar</b> at the top — you get an instant answer with the file. Use the full <b>Ask Gemini panel</b> when you want summaries, comparisons, or follow-up questions.</div>
+      </div>
+      <div class="fa">
+        <div class="ques"><span class="mark">Q</span>Can it pull from the web?</div>
+        <div class="ans">Not unless you ask. Add <code>from the web</code> or <code>use Google Search</code> to your question to include internet results.</div>
+      </div>
+      <div class="fa">
+        <div class="ques"><span class="mark">Q</span>It can't find my file — now what?</div>
+        <div class="ans">Try a different keyword first. If it's still missing, the file is probably in a folder you don't have access to, or named something unexpected — send it to Adina so it can be shared or renamed.</div>
+      </div>
+    </div>
+
+    <div class="hacks">
+      <h2><span class="tick"></span>Power hacks</h2>
+      <div class="hack"><span class="star">★</span><span><b>Pin a file with @</b> — type <code>@</code> and the file name to ask about one exact document.</span></div>
+      <div class="hack"><span class="star">★</span><span><b>Summarize a whole folder</b> — "Summarize this folder in 3 bullets." (One folder at a time.)</span></div>
+      <div class="hack"><span class="star">★</span><span><b>Keep going in one chat</b> — follow-ups remember the context, so you don't have to repeat yourself.</span></div>
+      <div class="hack"><span class="star">★</span><span><b>Turn an answer into a doc</b> — ask to <code>Export to Sheets</code> or <code>Export to Docs</code> to save a list or summary.</span></div>
+      <div class="hack"><span class="star">★</span><span><b>Save your department's key docs as a Project</b> — then your whole team asks questions against the same source set.</span></div>
+      <div class="hack"><span class="star">★</span><span><b>Be specific, not polite</b> — "Find latest Franchise onboarding SOP" beats "can you please help me find a document about onboarding."</span></div>
+    </div>
+
+    <div class="foot">
+      <b>When to escalate:</b> If Gemini truly can't find something after a couple of tries, that's a signal — not a dead end. Send the request to <b>Adina</b> so the file can be shared, renamed, or moved to the right folder.
+    </div>
+
+    <div class="note">
+      Note: Gemini in Drive requires an eligible Google Workspace or Gemini plan. If you don't see the <b>Ask Gemini</b> sparkle icon in Drive, that's an account access setting — flag it to Adina or Tech, not a mistake on your end. Features and exact wording may vary slightly as Google updates the product.
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
